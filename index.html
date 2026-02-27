@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Real-time Vehicle Tracking</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        #map { height: 500px; width: 100%; }
+        .info { font-family: sans-serif; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h2>Vehicle Tracking System</h2>
+    <div id="map"></div>
+    <div class="info">
+        <p>Car 1 Seats Available: <span id="seats1">Loading...</span></p>
+        <p>Car 2 Seats Available: <span id="seats2">Loading...</span></p>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+
+    <script>
+        // ตั้งค่า Firebase Config จาก Console ของคุณ
+        const firebaseConfig = {
+            databaseURL: "https://your-project-id.firebaseio.com"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // สร้างแผนที่
+        var map = L.map('map').setView([13.7563, 100.5018], 13); // กทม.
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+        var markers = {};
+
+        function updateCar(carID, seatSpanID) {
+            db.ref(carID).on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    // อัปเดตจำนวนที่นั่ง
+                    document.getElementById(seatSpanID).innerText = data.seats;
+
+                    // อัปเดตตำแหน่งบนแผนที่
+                    if (data.lat && data.lng) {
+                        if (markers[carID]) {
+                            markers[carID].setLatLng([data.lat, data.lng]);
+                        } else {
+                            markers[carID] = L.marker([data.lat, data.lng]).addTo(map)
+                                              .bindPopup(carID).openPopup();
+                        }
+                    }
+                }
+            });
+        }
+
+        updateCar('car_01', 'seats1');
+        updateCar('car_02', 'seats2');
+    </script>
+</body>
+</html>
