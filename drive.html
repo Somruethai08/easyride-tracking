@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Driver GPS Transmitter</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+</head>
+<body style="text-align: center; font-family: sans-serif; padding-top: 50px;">
+    <h2>Driver Tracking</h2>
+    <p>Status: <span id="status">Wait...</span></p>
+    <hr>
+    <select id="carID" style="padding: 10px; font-size: 1.2rem;">
+        <option value="car_01">Car 1</option>
+        <option value="car_02">Car 2</option>
+    </select>
+    
+    <script>
+        const firebaseConfig = {
+            databaseURL: "https://easyride-4dc82-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // ฟังก์ชันส่งพิกัด
+        function startTracking() {
+            if (navigator.geolocation) {
+                navigator.geolocation.watchPosition((position) => {
+                    const id = document.getElementById('carID').value;
+                    db.ref(id).update({
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude,
+                        timestamp: Date.now()
+                    });
+                    document.getElementById('status').innerText = "Sending Location...";
+                    document.getElementById('status').style.color = "green";
+                }, (error) => {
+                    document.getElementById('status').innerText = "Error: " + error.message;
+                }, { enableHighAccuracy: true });
+            } else {
+                alert("GPS not supported on this browser.");
+            }
+        }
+
+        startTracking();
+    </script>
+</body>
+</html>
